@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Do You Want to Do This Winter? - 랜덤 슬롯 머신</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (영문 둥글고 선명한 서체) & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 75%, #090d16 100%);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-en {
+      font-family: 'Fredoka', 'Noto Sans KR', sans-serif;
+    }
+
+    /* 눈송이 배경 애니메이션 */
+    .snowflake {
+      position: fixed;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      z-index: 0;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* 슬롯 머신 전구 장식 반짝임 */
+    @keyframes bulbBlink {
+      0%, 100% {
+        background-color: #fde047;
+        box-shadow: 0 0 12px #facc15;
+      }
+      50% {
+        background-color: #f97316;
+        box-shadow: 0 0 4px #fb923c;
+      }
+    }
+
+    .bulb {
+      animation: bulbBlink 1.2s infinite ease-in-out;
+    }
+    .bulb:nth-child(even) {
+      animation-delay: 0.6s;
+    }
+
+    /* 슬롯 회전 중 살짝 흔들림 효과 */
+    .spinning-card {
+      animation: reelPulse 0.13s infinite alternate ease-in-out;
+    }
+
+    @keyframes reelPulse {
+      from { transform: translateY(-4px) scale(0.99); }
+      to { transform: translateY(4px) scale(1.01); }
+    }
+
+    /* 당첨 시 팝업 바운스 */
+    @keyframes popIn {
+      0% { transform: scale(0.84); opacity: 0.65; }
+      70% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 개인 캔디 당첨 골드 스타일 */
+    .candy-gold-border {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%);
+      border: 6px solid #f59e0b;
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.75), inset 0 0 20px rgba(251, 191, 36, 0.4);
+    }
+
+    /* 반 전체 선물 보상 슈퍼 스페셜 로열 레인보우 스타일 */
+    .super-gift-border {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fae8ff 35%, #eef2ff 70%, #fef9c3 100%);
+      border: 6px solid #db2777;
+      box-shadow: 0 0 50px rgba(236, 72, 153, 0.85), 0 0 90px rgba(168, 85, 247, 0.55), inset 0 0 24px rgba(244, 114, 182, 0.35);
+    }
+
+    /* 3D 입체 버튼 스타일 */
+    .btn-3d-amber {
+      box-shadow: 0 7px 0 #b45309, 0 12px 24px rgba(0, 0, 0, 0.45);
+      transition: all 0.1s ease;
+    }
+    .btn-3d-amber:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #b45309, 0 5px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Confetti 캔버스 */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-900 relative">
+
+  <!-- 축하 폭죽(Confetti) 캔버스 -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- 배경 눈송이 컨테이너 -->
+  <div id="snowContainer" aria-hidden="true"></div>
+
+  <!-- 우측 상단 은밀한 교사용 설정 톱니바퀴 버튼 -->
+  <button id="teacherGearBtn" type="button" title="교사용 설정 열기"
+    class="fixed top-3 right-3 z-40 w-9 h-9 rounded-full bg-slate-800/40 hover:bg-slate-800/90 text-slate-400/60 hover:text-white border border-slate-600/30 hover:border-slate-500 flex items-center justify-center transition duration-200 cursor-pointer backdrop-blur-sm">
+    <span class="text-base">⚙️</span>
+  </button>
+
+  <!-- 교사용 숨김 설정 모달 -->
+  <div id="teacherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border-2 border-slate-700 text-slate-100 rounded-3xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">⚙️</span>
+          <h2 class="text-lg font-extrabold text-white">교사용 수업 설정 (학생 비공개)</h2>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <!-- 현재 반 진행 현황 요약 -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-sky-400 uppercase tracking-wider">현재 반 진행 현황</div>
+          <div class="flex justify-between">
+            <span class="text-slate-300">진행 횟수 (현재 반):</span>
+            <span id="statSpins" class="font-extrabold text-white">0 / 17명</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-300">🍬 개인 캔디 당첨:</span>
+            <span id="statCandy" class="font-extrabold text-amber-400">0 / 3명 (목표)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-300">🎁 반 전체 선물 당첨:</span>
+            <span id="statGift" class="font-extrabold text-pink-400">대기 중 (1회 보장)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-300">기본 문장 순환 라운드:</span>
+            <span id="statCycle" class="font-extrabold text-emerald-400">1바퀴째 (남은 문장 18개)</span>
+          </div>
+        </div>
+
+        <!-- 반 학생 수 설정 (15~19명) -->
+        <div class="flex items-center justify-between bg-slate-800/60 px-3.5 py-2.5 rounded-xl border border-slate-700/80">
+          <div>
+            <div class="font-bold text-white">반 학생 수 설정</div>
+            <div class="text-xs text-slate-400">인원 내 캔디 2~3명 + 반 전체 선물 1명 보장</div>
+          </div>
+          <select id="classSizeSelect" class="bg-slate-950 border border-slate-600 text-white rounded-lg px-3 py-1.5 font-bold cursor-pointer">
+            <option value="15">15명</option>
+            <option value="16">16명</option>
+            <option value="17" selected>17명</option>
+            <option value="18">18명</option>
+            <option value="19">19명</option>
+          </select>
+        </div>
+
+        <!-- 개인 캔디 목표 인원 (2~3명) -->
+        <div class="flex items-center justify-between bg-slate-800/60 px-3.5 py-2.5 rounded-xl border border-slate-700/80">
+          <div>
+            <div class="font-bold text-white">🍬 반당 개인 캔디 인원</div>
+            <div class="text-xs text-slate-400">한 반에서 캔디 당첨될 학생 수</div>
+          </div>
+          <select id="candyTargetSelect" class="bg-slate-950 border border-slate-600 text-amber-300 rounded-lg px-3 py-1.5 font-bold cursor-pointer">
+            <option value="2">2명</option>
+            <option value="3" selected>3명</option>
+          </select>
+        </div>
+
+        <!-- 우리말 뜻 표시 토글 -->
+        <div class="flex items-center justify-between bg-slate-800/60 px-3.5 py-2.5 rounded-xl border border-slate-700/80">
+          <span class="font-bold text-white">우리말 뜻 표시</span>
+          <button id="toggleKoreanBtn" type="button"
+            class="bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer">
+            보이기 ON
+          </button>
+        </div>
+
+        <!-- 효과음 ON/OFF 토글 -->
+        <div class="flex items-center justify-between bg-slate-800/60 px-3.5 py-2.5 rounded-xl border border-slate-700/80">
+          <span class="font-bold text-white">슬롯 효과음 (뾰로롱 / 팡파르)</span>
+          <button id="toggleSoundBtn" type="button"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer">
+            효과음 ON
+          </button>
+        </div>
+
+        <!-- 새 반 시작 초기화 버튼 -->
+        <div class="pt-2">
+          <button id="newClassResetBtn" type="button"
+            class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3 rounded-2xl shadow-lg transition cursor-pointer">
+            🔄 새 반 시작 (보상 슬롯 &amp; 문장 초기화)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 질문 배너 영역 -->
+  <header class="relative z-10 w-full max-w-6xl mx-auto px-4 pt-5 sm:pt-7">
+    <button id="questionBanner" type="button" title="클릭하면 원어민 발음으로 질문을 읽어줍니다!"
+      class="w-full bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-sky-300/60 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 transition transform active:scale-[0.99] cursor-pointer group">
+      <span class="bg-white/20 text-yellow-200 font-extrabold px-3 py-1 rounded-full text-xs sm:text-sm tracking-wider uppercase shrink-0">
+        Teacher &amp; Class Question 🗣️
+      </span>
+      <h1 id="questionText" class="font-en text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight drop-shadow text-center">
+        “What do you want to do this winter?”
+      </h1>
+      <span class="bg-white text-blue-700 font-extrabold px-3 py-1 rounded-full text-xs sm:text-sm shadow group-hover:scale-105 transition shrink-0">
+        🔊 듣기
+      </span>
+    </button>
+  </header>
+
+  <!-- 중앙 메인 슬롯 머신 디스플레이 -->
+  <main class="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-4 my-4">
+    <!-- 슬롯 머신 외곽 프레임 -->
+    <div class="w-full bg-gradient-to-b from-slate-800 to-slate-900 p-3 sm:p-5 rounded-[2.2rem] border-4 border-sky-400/70 shadow-[0_20px_60px_rgba(0,0,0,0.65)]">
+      
+      <!-- 상단 전구 장식 줄 -->
+      <div class="flex justify-around items-center mb-3 px-4" aria-hidden="true">
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+      </div>
+
+      <!-- 실제 문장과 그림이 표시되는 화이트 슬롯 릴 카드 -->
+      <div id="slotCard"
+        class="bg-white rounded-[1.6rem] border-4 border-sky-200 min-h-[310px] sm:min-h-[360px] p-5 sm:p-8 flex flex-col items-center justify-center text-center relative overflow-hidden transition-all duration-300">
+        
+        <!-- 스페셜 당첨 시 상단 배지 -->
+        <div id="specialBanner" class="hidden mb-2 px-5 py-1.5 rounded-full font-black text-base sm:text-xl tracking-wide shadow-md animate-bounce">
+        </div>
+
+        <!-- 문장 번호 / 상태 라벨 -->
+        <div id="itemBadge" class="inline-block bg-sky-100 text-sky-800 font-extrabold px-4 py-1 rounded-full text-sm sm:text-base mb-2">
+          READY TO SPIN!
+        </div>
+
+        <!-- 크고 선명한 커스텀 벡터 일러스트 그래픽 -->
+        <div id="visualBox" class="my-2 flex items-center justify-center min-h-[125px] sm:min-h-[145px]">
+          <svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32 drop-shadow-sm" aria-hidden="true">
+            <circle cx="80" cy="76" r="32" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+            <circle cx="80" cy="40" r="22" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+            <rect x="64" y="10" width="32" height="12" rx="4" fill="#0284c7"/>
+            <rect x="58" y="20" width="44" height="5" rx="2.5" fill="#0369a1"/>
+            <circle cx="73" cy="37" r="3" fill="#0f172a"/>
+            <circle cx="87" cy="37" r="3" fill="#0f172a"/>
+            <polygon points="80,41 94,45 80,48" fill="#f97316"/>
+            <path d="M62 56 Q80 64 98 56" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- 핵심 영어 문장 (교실 뒤에서도 보이도록 초대형 폰트) -->
+        <p id="englishSentence" class="font-en text-3xl sm:text-5xl md:text-[3.35rem] font-bold text-slate-900 leading-tight mt-2 mb-3 break-keep">
+          Press SPIN to start!
+        </p>
+
+        <!-- 우리말 뜻 (토글 가능) -->
+        <p id="koreanMeaning" class="text-xl sm:text-2xl md:text-3xl font-bold text-sky-700 bg-sky-50 px-5 py-1.5 rounded-2xl border border-sky-200">
+          아래 SPIN 버튼을 눌러 문장을 뽑아보세요!
+        </p>
+
+        <!-- 멈춘 후 원어민 음성 다시 듣기 버튼 -->
+        <div id="listenAgainWrapper" class="mt-4 hidden">
+          <button id="listenAgainBtn" type="button"
+            class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-2.5 rounded-2xl text-base sm:text-lg shadow-md flex items-center gap-2 mx-auto transition active:scale-95 cursor-pointer">
+            <span>Listen Again</span>
+            <span>🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 하단 전구 장식 줄 -->
+      <div class="flex justify-around items-center mt-3 px-4" aria-hidden="true">
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+        <span class="bulb w-3 h-3 rounded-full"></span>
+      </div>
+    </div>
+
+    <!-- 메인 조작 버튼 영역 -->
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+      <button id="spinBtn" type="button"
+        class="btn-3d-amber bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-en font-extrabold text-2xl sm:text-4xl px-10 sm:px-14 py-4 sm:py-5 rounded-3xl tracking-wide cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-3">
+        <span>🎰 SPIN! 돌리기</span>
+      </button>
+    </div>
+    <p class="text-sky-200/75 text-xs sm:text-sm mt-3 font-medium">
+      💡 키보드 <kbd class="bg-slate-800 text-white px-2 py-0.5 rounded border border-slate-600 font-mono">Space</kbd> 바를 눌러도 슬롯이 돌아갑니다!
+    </p>
+  </main>
+
+  <!-- 하단 여백 균형용 푸터 -->
+  <footer class="relative z-10 w-full text-center pb-3 text-slate-500/60 text-xs">
+    5학년 영어 · Lesson 12. What Do You Want to Do?
+  </footer>
+
+  <!-- 토스트 알림 메시지 박스 (alert() 대체) -->
+  <div id="toastBox"
+    class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white border-2 border-sky-400 px-6 py-3 rounded-2xl shadow-2xl font-bold text-sm sm:text-base opacity-0 pointer-events-none transition-opacity duration-300">
+  </div>
+
+  <script>
+    /**
+     * 1. 수업용 데이터 정의 (18개 기본 문장 + 2개 스페셜 보상 문장)
+     * 각 문장에 직관적이고 선명한 커스텀 벡터 일러스트(SVG)를 매칭했습니다.
+     */
+    const BASE_ITEMS = [
+      {
+        id: 1,
+        en: "I want to read good books.",
+        ko: "좋은 책들을 읽고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="26" y="26" width="52" height="68" rx="6" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/><rect x="82" y="26" width="52" height="68" rx="6" fill="#60a5fa" stroke="#1e3a8a" stroke-width="3"/><path d="M80 28 V94" stroke="#1e3a8a" stroke-width="3"/><line x1="36" y1="42" x2="68" y2="42" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="36" y1="54" x2="68" y2="54" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="92" y1="42" x2="124" y2="42" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="92" y1="54" x2="124" y2="54" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 2,
+        en: "I want to make a big snowman.",
+        ko: "큰 눈사람을 만들고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><circle cx="80" cy="80" r="30" fill="#f8fafc" stroke="#64748b" stroke-width="3"/><circle cx="80" cy="43" r="20" fill="#f8fafc" stroke="#64748b" stroke-width="3"/><rect x="65" y="13" width="30" height="12" rx="3" fill="#ef4444"/><rect x="59" y="23" width="42" height="5" rx="2.5" fill="#b91c1c"/><circle cx="73" cy="40" r="2.8" fill="#0f172a"/><circle cx="87" cy="40" r="2.8" fill="#0f172a"/><polygon points="80,44 95,47 80,50" fill="#f97316"/><path d="M63 59 Q80 67 97 59" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 3,
+        en: "I want to fly a kite.",
+        ko: "연을 날리고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="80,14 114,48 80,82 46,48" fill="#facc15" stroke="#ca8a04" stroke-width="3"/><polygon points="80,14 114,48 80,48" fill="#f97316"/><polygon points="80,48 46,48 80,82" fill="#38bdf8"/><path d="M80 82 Q66 96 84 104 T74 116" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 4,
+        en: "I want to play badminton with my dad.",
+        ko: "아빠와 배드민턴을 치고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><ellipse cx="58" cy="44" rx="22" ry="28" transform="rotate(-25 58 44)" fill="#dbeafe" stroke="#2563eb" stroke-width="4"/><line x1="70" y1="68" x2="88" y2="104" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/><polygon points="108,34 128,22 124,46" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/><circle cx="107" cy="39" r="6" fill="#ef4444"/></svg>`
+      },
+      {
+        id: 5,
+        en: "I want to learn violin.",
+        ko: "바이올린을 배우고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><path d="M66 44 C52 44 52 64 64 68 C50 74 52 98 74 98 C96 98 98 74 84 68 C96 64 96 44 82 44 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/><rect x="71" y="14" width="6" height="34" rx="2" fill="#451a03"/><line x1="42" y1="86" x2="118" y2="30" stroke="#92400e" stroke-width="3.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 6,
+        en: "I want to join a ski camp.",
+        ko: "스키 캠프에 참가하고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="20,96 64,26 108,96" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><polygon points="74,96 112,38 146,96" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/><line x1="34" y1="104" x2="126" y2="94" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/><line x1="38" y1="112" x2="130" y2="102" stroke="#f97316" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 7,
+        en: "I want to clean my room every day.",
+        ko: "매일 내 방을 청소하고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="24" y="24" width="46" height="44" rx="6" fill="#fff" stroke="#ef4444" stroke-width="3"/><rect x="24" y="24" width="46" height="14" rx="4" fill="#ef4444"/><text x="47" y="57" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">365</text><line x1="116" y1="18" x2="96" y2="74" stroke="#92400e" stroke-width="6" stroke-linecap="round"/><polygon points="82,72 110,72 118,104 74,104" fill="#facc15" stroke="#ca8a04" stroke-width="3"/></svg>`
+      },
+      {
+        id: 8,
+        en: "I want to bake a chocolate cake.",
+        ko: "초콜릿 케이크를 굽고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="40" y="54" width="80" height="42" rx="8" fill="#78350f" stroke="#451a03" stroke-width="3"/><path d="M40 62 Q53 74 66 62 T92 62 T120 62" fill="none" stroke="#f472b6" stroke-width="6" stroke-linecap="round"/><rect x="77" y="30" width="6" height="24" fill="#fde047"/><circle cx="80" cy="24" r="5" fill="#ef4444"/></svg>`
+      },
+      {
+        id: 9,
+        en: "I want to bake a cake.",
+        ko: "케이크를 굽고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="38" y="58" width="84" height="38" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="3"/><rect x="38" y="54" width="84" height="12" rx="6" fill="#fff" stroke="#f43f5e" stroke-width="2.5"/><circle cx="62" cy="48" r="7" fill="#ef4444"/><circle cx="80" cy="46" r="7" fill="#ef4444"/><circle cx="98" cy="48" r="7" fill="#ef4444"/></svg>`
+      },
+      {
+        id: 10,
+        en: "I want to clean my room.",
+        ko: "내 방을 청소하고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><line x1="96" y1="16" x2="72" y2="74" stroke="#b45309" stroke-width="6" stroke-linecap="round"/><polygon points="56,72 88,72 96,106 48,106" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><path d="M114 32 L117 40 L125 43 L117 46 L114 54 L111 46 L103 43 L111 40 Z" fill="#facc15"/></svg>`
+      },
+      {
+        id: 11,
+        en: "I want to fly a drone.",
+        ko: "드론을 날리고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><line x1="36" y1="42" x2="124" y2="42" stroke="#334155" stroke-width="6" stroke-linecap="round"/><rect x="62" y="34" width="36" height="18" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/><circle cx="80" cy="43" r="5" fill="#facc15"/><ellipse cx="36" cy="34" rx="18" ry="4" fill="#94a3b8"/><ellipse cx="124" cy="34" rx="18" ry="4" fill="#94a3b8"/><path d="M58 52 L50 68 M102 52 L110 68" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 12,
+        en: "I want to invite my friend.",
+        ko: "내 친구를 초대하고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="34" y="30" width="92" height="62" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3.5"/><polyline points="36,32 80,66 124,32" fill="none" stroke="#f59e0b" stroke-width="3.5"/><path d="M80 56 C76 50 68 52 68 58 C68 65 80 72 80 72 C80 72 92 65 92 58 C92 52 84 50 80 56 Z" fill="#ef4444"/></svg>`
+      },
+      {
+        id: 13,
+        en: "I want to watch the sunrise.",
+        ko: "일출을 보고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><defs><linearGradient id="sunriseSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="55%" stop-color="#fed7aa"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs><rect x="16" y="14" width="128" height="64" rx="10" fill="url(#sunriseSky)"/><line x1="80" y1="22" x2="80" y2="33" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><line x1="48" y1="34" x2="56" y2="42" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><line x1="112" y1="34" x2="104" y2="42" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><line x1="36" y1="58" x2="47" y2="58" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><line x1="124" y1="58" x2="113" y2="58" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><path d="M54 78 A26 26 0 0 1 106 78 Z" fill="#facc15" stroke="#ea580c" stroke-width="2.5"/><path d="M16 78 H144 V96 A10 10 0 0 1 134 106 H26 A10 10 0 0 1 16 96 Z" fill="#0284c7"/><path d="M36 88 Q58 83 80 88 T124 88" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/><path d="M54 97 Q80 93 106 97" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 14,
+        en: "I want to join an English camp.",
+        ko: "영어 캠프에 참가하고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><line x1="36" y1="22" x2="36" y2="102" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><line x1="124" y1="22" x2="124" y2="102" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><rect x="36" y="24" width="88" height="28" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><text x="80" y="43" text-anchor="middle" font-size="13" font-weight="900" fill="#fde047" font-family="Fredoka, sans-serif">ABC CAMP</text><path d="M22 24 L24 29 L29 31 L24 33 L22 38 L20 33 L15 31 L20 29 Z" fill="#facc15"/><path d="M138 22 L140 27 L145 29 L140 31 L138 36 L136 31 L131 29 L136 27 Z" fill="#facc15"/><circle cx="80" cy="70" r="13" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/><circle cx="76" cy="68" r="2" fill="#0f172a"/><circle cx="84" cy="68" r="2" fill="#0f172a"/><path d="M75 74 Q80 79 85 74" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round"/><path d="M62 102 C62 88 98 88 98 102 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/><path d="M98 92 L112 76" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/><rect x="44" y="88" width="18" height="14" rx="2" fill="#f43f5e" stroke="#9f1239" stroke-width="2"/><line x1="53" y1="88" x2="53" y2="102" stroke="#fff" stroke-width="1.8"/></svg>`
+      },
+      {
+        id: 15,
+        en: "I want to go to a winter festival.",
+        ko: "겨울 축제에 가고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="80,20 132,56 28,56" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><rect x="36" y="56" width="88" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><path d="M68 100 V74 A12 12 0 0 1 92 74 V100 Z" fill="#3b82f6"/></svg>`
+      },
+      {
+        id: 16,
+        en: "I want to see snow sculptures.",
+        ko: "눈 조각상을 보고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="42" y="48" width="76" height="50" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/><polygon points="42,48 60,26 78,48" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><polygon points="82,48 100,26 118,48" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><rect x="70" y="70" width="20" height="28" rx="10" fill="#94a3b8"/></svg>`
+      },
+      {
+        id: 17,
+        en: "I want to see ice sculptures.",
+        ko: "얼음 조각상을 보고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="80,16 118,46 102,102 58,102 42,46" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5"/><polyline points="42,46 80,60 118,46" fill="none" stroke="#fff" stroke-width="3"/><line x1="80" y1="16" x2="80" y2="102" stroke="#fff" stroke-width="2.5"/></svg>`
+      },
+      {
+        id: 18,
+        en: "I want to ride a dog sled.",
+        ko: "개 썰매를 타고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><path d="M36 78 H114 Q128 78 128 64" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"/><rect x="44" y="48" width="62" height="22" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><line x1="56" y1="70" x2="56" y2="78" stroke="#78350f" stroke-width="4"/><line x1="94" y1="70" x2="94" y2="78" stroke="#78350f" stroke-width="4"/></svg>`
+      }
+    ];
+
+    // 개인 캔디 스페셜 문장
+    const SPECIAL_CANDY_ITEM = {
+      id: 19,
+      type: "candy",
+      en: "I want to eat some candy.",
+      ko: "사탕을 먹고 싶어요 🍬 (개인 캔디 당첨!)",
+      svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="34,42 54,60 34,78" fill="#f59e0b" stroke="#b45309" stroke-width="3"/><polygon points="126,42 106,60 126,78" fill="#f59e0b" stroke="#b45309" stroke-width="3"/><circle cx="80" cy="60" r="28" fill="#ec4899" stroke="#be185d" stroke-width="3.5"/><path d="M64 48 Q80 60 96 48 M64 72 Q80 60 96 72" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/></svg>`
+    };
+
+    // 반 전체 선물 보상 슈퍼 스페셜 문장 (각 반당 정확히 1회 보장)
+    const SUPER_GIFT_ITEM = {
+      id: 20,
+      type: "gift",
+      en: "I want to give gifts to my friends.",
+      ko: "나는 친구들에게 선물을 하고 싶어요 🎁 (반 전체 보상 당첨!)",
+      svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="42" y="46" width="76" height="54" rx="8" fill="#ec4899" stroke="#9d174d" stroke-width="3.5"/><rect x="36" y="34" width="88" height="16" rx="5" fill="#f43f5e" stroke="#9d174d" stroke-width="3.5"/><rect x="73" y="34" width="14" height="66" fill="#facc15"/><path d="M80 34 C64 14 48 26 68 34 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><path d="M80 34 C96 14 112 26 92 34 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/></svg>`
+    };
+
+    /**
+     * 2. 반별 밸런싱 및 상태 관리 변수
+     * - 각 반(15~19명)마다:
+     *   1) 반 전체 선물 보상('I want to give gifts to my friends.')이 정확히 1번 등장 (첫 1번째는 피해서 2~N번째 사이에 배치)
+     *   2) 개인 캔디 보상('I want to eat some candy.')이 설정된 목표 수(2~3번)만큼 서로 겹치지 않게 등장
+     *   3) 나머지 회차에서는 18개 기본 문장이 중복 없이 순환하며, 18개가 모두 나오면 자동 초기화되어 이어서 진행
+     */
+    let isSpinning = false;
+    let soundEnabled = true;
+    let showKorean = true;
+    let currentItem = null;
+    let audioCtx = null;
+
+    // 반 세션 상태
+    let classSize = 17;
+    let candyTarget = 3;
+    let classSpinCount = 0;      // 현재 반에서 지금까지 돌린 횟수 (0부터 시작)
+    let candyWonCount = 0;       // 현재 반에서 나온 캔디 횟수
+    let giftWon = false;         // 현재 반에서 반 전체 선물 당첨 여부
+    let scheduledGiftTurn = 10;  // 1-based 회차 번호 (1~classSize 중 1개)
+    let scheduledCandyTurns = new Set(); // 1-based 회차 번호들 (candyTarget개)
+
+    // 18개 기본 문장 순환 상태
+    let usedBaseIds = new Set();
+    let cycleNumber = 1;
+
+    // DOM 요소 캐싱
+    const slotCard = document.getElementById('slotCard');
+    const specialBanner = document.getElementById('specialBanner');
+    const itemBadge = document.getElementById('itemBadge');
+    const visualBox = document.getElementById('visualBox');
+    const englishSentence = document.getElementById('englishSentence');
+    const koreanMeaning = document.getElementById('koreanMeaning');
+    const listenAgainWrapper = document.getElementById('listenAgainWrapper');
+    const listenAgainBtn = document.getElementById('listenAgainBtn');
+    const spinBtn = document.getElementById('spinBtn');
+    const questionBanner = document.getElementById('questionBanner');
+    const toastBox = document.getElementById('toastBox');
+
+    // 교사용 숨김 설정 모달 요소
+    const teacherGearBtn = document.getElementById('teacherGearBtn');
+    const teacherModal = document.getElementById('teacherModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const classSizeSelect = document.getElementById('classSizeSelect');
+    const candyTargetSelect = document.getElementById('candyTargetSelect');
+    const toggleKoreanBtn = document.getElementById('toggleKoreanBtn');
+    const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+    const newClassResetBtn = document.getElementById('newClassResetBtn');
+
+    /**
+     * 3. 반 세션 보상 스케줄 생성기
+     * 반 인원(15~19명) 회차 안에:
+     * - 반 전체 선물(1회)과 개인 캔디(2~3회)를 겹치지 않는 서로 다른 회차에 균형 있게 배치합니다.
+     * - 만약 교사가 한 반 인원수를 초과해 계속 돌릴 경우, 다음 미니 라운드에서도 동일하게 1회 선물 + 2~3회 캔디가 유지되도록 설계합니다.
+     */
+    function buildClassRewardSchedule() {
+      const total = classSize;
+      const cCount = Math.min(candyTarget, Math.max(1, total - 2));
+
+      // 후보 회차 목록 (1번째 스핀은 워밍업 느낌을 위해 가급적 제외하고 2 ~ total 회차에서 선택)
+      const candidates = [];
+      for (let t = 2; t <= total; t++) {
+        candidates.push(t);
+      }
+
+      // 셔플
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      // 반 전체 선물 회차 1개 확정 (중반~후반부에 자연스럽게 나오도록 가중 선택)
+      const midToLate = candidates.filter(t => t >= Math.ceil(total * 0.35));
+      const giftPool = midToLate.length > 0 ? midToLate : candidates;
+      scheduledGiftTurn = giftPool[Math.floor(Math.random() * giftPool.length)];
+
+      // 남은 후보에서 개인 캔디 회차 cCount개 확정
+      const remainingForCandy = candidates.filter(t => t !== scheduledGiftTurn);
+      scheduledCandyTurns = new Set(remainingForCandy.slice(0, cCount));
+    }
+
+    function resetNewClassSession(showNotification = true) {
+      classSize = parseInt(classSizeSelect.value, 10) || 17;
+      candyTarget = parseInt(candyTargetSelect.value, 10) || 3;
+      classSpinCount = 0;
+      candyWonCount = 0;
+      giftWon = false;
+      usedBaseIds.clear();
+      cycleNumber = 1;
+      buildClassRewardSchedule();
+      updateTeacherStatsUI();
+      if (showNotification) {
+        showToast(`✅ 새 반(${classSize}명) 설정 완료! 선물 1회 · 캔디 ${candyTarget}회 배정됨`);
+      }
+    }
+
+    function updateTeacherStatsUI() {
+      document.getElementById('statSpins').textContent = `${classSpinCount} / ${classSize}명`;
+      document.getElementById('statCandy').textContent = `${candyWonCount} / ${candyTarget}명 (목표)`;
+      document.getElementById('statGift').textContent = giftWon ? "🎉 당첨 완료! (1/1)" : "대기 중 (1회 보장)";
+      const remainingBase = BASE_ITEMS.length - usedBaseIds.size;
+      document.getElementById('statCycle').textContent = `${cycleNumber}바퀴째 (남은 문장 ${remainingBase}개)`;
+    }
+
+    /**
+     * 4. 배경 눈송이 생성
+     */
+    function createSnowflakes() {
+      const container = document.getElementById('snowContainer');
+      const symbols = ['❄', '❅', '❆'];
+      for (let i = 0; i < 20; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = symbols[i % symbols.length];
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.fontSize = (Math.random() * 14 + 14) + 'px';
+        flake.style.animationDuration = (Math.random() * 8 + 7) + 's';
+        flake.style.animationDelay = (Math.random() * -10) + 's';
+        container.appendChild(flake);
+      }
+    }
+
+    /**
+     * 5. Web Audio API 효과음 엔진
+     */
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // 슬롯 시작 시 '뾰로롱~' 상승 아르페지오 사운드
+    function playPpyororongSound() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        const now = audioCtx.currentTime;
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.055 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.14);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    // 릴 회전 틱틱음
+    function playTickSound(stepIndex) {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const scale = [587.33, 659.25, 783.99, 880.00];
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(scale[stepIndex % scale.length], now);
+
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    // 일반 문장 멈출 때 '띵동!' 효과음
+    function playDingDongSound() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        [783.99, 1046.50].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    // 개인 캔디 당첨 팡파르
+    function playCandyFanfareSound() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const fanfare = [
+          { f: 523.25, t: 0.00, d: 0.14 },
+          { f: 659.25, t: 0.12, d: 0.14 },
+          { f: 783.99, t: 0.24, d: 0.14 },
+          { f: 1046.50, t: 0.38, d: 0.55 }
+        ];
+
+        fanfare.forEach(note => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note.f, now + note.t);
+
+          gain.gain.setValueAtTime(0.001, now + note.t);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + note.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + note.t + note.d);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + note.t);
+          osc.stop(now + note.t + note.d + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    // 반 전체 선물 당첨 그랜드 슈퍼 팡파르
+    function playGrandGiftFanfareSound() {
+      if (!soundEnabled) return;
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const notes = [
+          { f: 523.25, t: 0.00, d: 0.13 }, // C5
+          { f: 659.25, t: 0.11, d: 0.13 }, // E5
+          { f: 783.99, t: 0.22, d: 0.13 }, // G5
+          { f: 1046.50, t: 0.33, d: 0.25 }, // C6
+          { f: 880.00, t: 0.55, d: 0.15 }, // A5
+          { f: 987.77, t: 0.70, d: 0.15 }, // B5
+          { f: 1046.50, t: 0.85, d: 0.30 }, // C6
+          { f: 1318.51, t: 1.12, d: 0.75 }  // E6
+        ];
+
+        notes.forEach(note => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note.f, now + note.t);
+
+          gain.gain.setValueAtTime(0.001, now + note.t);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + note.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + note.t + note.d);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + note.t);
+          osc.stop(now + note.t + note.d + 0.03);
+        });
+      } catch (e) {}
+    }
+
+    /**
+     * 6. Web Speech API 원어민 발음 읽기
+     */
+    function speakEnglish(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.92;
+        utterance.pitch = 1.05;
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {}
+    }
+
+    /**
+     * 7. 축하 폭죽(Confetti) 애니메이션
+     */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti(isGrand = false) {
+      const colors = isGrand
+        ? ['#ec4899', '#a855f7', '#facc15', '#38bdf8', '#10b981', '#f43f5e']
+        : ['#f59e0b', '#fbbf24', '#10b981', '#3b82f6', '#ec4899'];
+      const count = isGrand ? 220 : 120;
+      confettiParticles = [];
+
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width * (isGrand ? Math.random() : 0.5 + (Math.random() - 0.5) * 0.25),
+          y: confettiCanvas.height * (isGrand ? 0.35 : 0.45),
+          vx: (Math.random() - 0.5) * (isGrand ? 22 : 16),
+          vy: (Math.random() - 0.85) * (isGrand ? 20 : 16) - 4,
+          size: Math.random() * 11 + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          gravity: 0.4
+        });
+      }
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+      function renderConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let activeCount = 0;
+
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.rotation += p.vRot;
+
+          if (p.y < confettiCanvas.height + 30) {
+            activeCount++;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+
+        if (activeCount > 0) {
+          confettiAnimId = requestAnimationFrame(renderConfetti);
+        } else {
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      renderConfetti();
+    }
+
+    /**
+     * 8. 화면 카드 렌더링
+     */
+    function formatEnglishHighlight(item) {
+      const prefix = "I want to ";
+      if (item.en.startsWith(prefix)) {
+        const rest = item.en.slice(prefix.length);
+        let colorClass = "text-blue-600 decoration-sky-200";
+        if (item.type === "candy") colorClass = "text-amber-600 decoration-amber-300";
+        if (item.type === "gift") colorClass = "text-pink-600 decoration-pink-300";
+        return `<span>${prefix}</span><span class="${colorClass} underline decoration-4 underline-offset-8">${rest}</span>`;
+      }
+      return item.en;
+    }
+
+    function renderSlotItem(item, isFinal = false) {
+      visualBox.innerHTML = item.svg;
+      englishSentence.innerHTML = formatEnglishHighlight(item);
+      koreanMeaning.textContent = item.ko;
+
+      if (showKorean) {
+        koreanMeaning.classList.remove('hidden');
+      } else {
+        koreanMeaning.classList.add('hidden');
+      }
+
+      // 기본 클래스 초기화
+      slotCard.classList.remove('candy-gold-border', 'super-gift-border');
+      specialBanner.classList.add('hidden');
+
+      if (item.type === "gift") {
+        itemBadge.textContent = "👑 SUPER SPECIAL EVENT 👑";
+        itemBadge.className = "inline-block bg-gradient-to-r from-pink-600 to-purple-600 text-white font-black px-5 py-1 rounded-full text-sm sm:text-base mb-2 shadow";
+        if (isFinal) {
+          slotCard.classList.add('super-gift-border');
+          specialBanner.textContent = "🎁 CLASS GIFT JACKPOT! 반 전체 선물 당첨! 🎉";
+          specialBanner.className = "mb-2 px-5 py-1.5 rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-black text-base sm:text-xl tracking-wide shadow-lg animate-bounce";
+        }
+      } else if (item.type === "candy") {
+        itemBadge.textContent = "★ SPECIAL CANDY ★";
+        itemBadge.className = "inline-block bg-amber-500 text-white font-black px-4 py-1 rounded-full text-sm sm:text-base mb-2 shadow";
+        if (isFinal) {
+          slotCard.classList.add('candy-gold-border');
+          specialBanner.textContent = "🍬 SPECIAL CANDY CHANCE! 사탕 당첨! 🎉";
+          specialBanner.className = "mb-2 px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-base sm:text-xl tracking-wide shadow-md animate-bounce";
+        }
+      } else {
+        itemBadge.textContent = `Sentence #${item.id}`;
+        itemBadge.className = "inline-block bg-sky-100 text-sky-800 font-extrabold px-4 py-1 rounded-full text-sm sm:text-base mb-2";
+      }
+
+      if (isFinal) {
+        listenAgainWrapper.classList.remove('hidden');
+        slotCard.classList.remove('spinning-card', 'pop-in');
+        void slotCard.offsetWidth;
+        slotCard.classList.add('pop-in');
+      } else {
+        listenAgainWrapper.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg) {
+      toastBox.textContent = msg;
+      toastBox.classList.remove('opacity-0');
+      toastBox.classList.add('opacity-100');
+      clearTimeout(toastBox._timer);
+      toastBox._timer = setTimeout(() => {
+        toastBox.classList.remove('opacity-100');
+        toastBox.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    /**
+     * 9. 반별 보상 보장 + 18개 기본 문장 자동 순환 선택 로직
+     */
+    function pickNextItem() {
+      classSpinCount++;
+      // 현재 반 인원(classSize) 단위로 1-based 회차 계산 (혹시 인원수를 넘겨 추가로 돌려도 동일 비율 유지)
+      const turnInBlock = ((classSpinCount - 1) % classSize) + 1;
+      if (classSpinCount > 1 && turnInBlock === 1) {
+        // 인원수를 넘어가면 새 블록 스케줄 재구성
+        buildClassRewardSchedule();
+      }
+
+      // 1) 반 전체 선물 당첨 체크 (각 반 정확히 1회 보장)
+      if (turnInBlock === scheduledGiftTurn) {
+        giftWon = true;
+        updateTeacherStatsUI();
+        return SUPER_GIFT_ITEM;
+      }
+
+      // 2) 개인 캔디 당첨 체크 (각 반 목표 인원 2~3회 보장, 선물과 절대 겹치지 않음)
+      if (scheduledCandyTurns.has(turnInBlock)) {
+        candyWonCount++;
+        updateTeacherStatsUI();
+        return SPECIAL_CANDY_ITEM;
+      }
+
+      // 3) 기본 18개 문장 중 중복 없이 선택 (18개 모두 나오면 자동 초기화되어 2바퀴째 시작)
+      let unused = BASE_ITEMS.filter(item => !usedBaseIds.has(item.id));
+      if (unused.length === 0) {
+        usedBaseIds.clear();
+        cycleNumber++;
+        unused = BASE_ITEMS;
+      }
+
+      const selected = unused[Math.floor(Math.random() * unused.length)];
+      usedBaseIds.add(selected.id);
+      updateTeacherStatsUI();
+      return selected;
+    }
+
+    function spinSlot() {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      slotCard.classList.remove('candy-gold-border', 'super-gift-border', 'pop-in');
+      specialBanner.classList.add('hidden');
+      slotCard.classList.add('spinning-card');
+
+      playPpyororongSound();
+
+      const previewPool = [...BASE_ITEMS, SPECIAL_CANDY_ITEM, SUPER_GIFT_ITEM];
+      const finalItem = pickNextItem();
+      currentItem = finalItem;
+
+      const totalSteps = 22;
+      let step = 0;
+
+      function nextStep() {
+        step++;
+        if (step < totalSteps) {
+          const randomPreview = previewPool[Math.floor(Math.random() * previewPool.length)];
+          renderSlotItem(randomPreview, false);
+          playTickSound(step);
+
+          const progress = step / totalSteps;
+          const delay = 55 + Math.pow(progress, 2.4) * 220;
+          setTimeout(nextStep, delay);
+        } else {
+          renderSlotItem(finalItem, true);
+          isSpinning = false;
+          spinBtn.disabled = false;
+
+          if (finalItem.type === "gift") {
+            playGrandGiftFanfareSound();
+            launchConfetti(true);
+          } else if (finalItem.type === "candy") {
+            playCandyFanfareSound();
+            launchConfetti(false);
+          } else {
+            playDingDongSound();
+          }
+        }
+      }
+
+      setTimeout(nextStep, 120);
+    }
+
+    /**
+     * 10. 이벤트 리스너 연결
+     */
+    spinBtn.addEventListener('click', spinSlot);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && teacherModal.classList.contains('hidden')) {
+        e.preventDefault();
+        spinSlot();
+      }
+    });
+
+    questionBanner.addEventListener('click', () => {
+      speakEnglish("What do you want to do this winter?");
+      questionBanner.classList.add('ring-4', 'ring-yellow-300');
+      setTimeout(() => questionBanner.classList.remove('ring-4', 'ring-yellow-300'), 600);
+    });
+
+    listenAgainBtn.addEventListener('click', () => {
+      if (currentItem) {
+        speakEnglish(currentItem.en);
+      }
+    });
+
+    // 교사용 숨김 설정 모달 열기/닫기
+    teacherGearBtn.addEventListener('click', () => {
+      updateTeacherStatsUI();
+      teacherModal.classList.remove('hidden');
+      teacherModal.classList.add('flex');
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      teacherModal.classList.add('hidden');
+      teacherModal.classList.remove('flex');
+    });
+
+    teacherModal.addEventListener('click', (e) => {
+      if (e.target === teacherModal) {
+        teacherModal.classList.add('hidden');
+        teacherModal.classList.remove('flex');
+      }
+    });
+
+    // 반 학생 수 / 캔디 목표 변경 시 현재 반 스케줄 재조정
+    classSizeSelect.addEventListener('change', () => resetNewClassSession(true));
+    candyTargetSelect.addEventListener('change', () => resetNewClassSession(true));
+
+    // 우리말 뜻 토글
+    toggleKoreanBtn.addEventListener('click', () => {
+      showKorean = !showKorean;
+      if (showKorean) {
+        koreanMeaning.classList.remove('hidden');
+        toggleKoreanBtn.textContent = "보이기 ON";
+        toggleKoreanBtn.className = "bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer";
+      } else {
+        koreanMeaning.classList.add('hidden');
+        toggleKoreanBtn.textContent = "숨기기 OFF";
+        toggleKoreanBtn.className = "bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer";
+      }
+    });
+
+    // 효과음 토글
+    toggleSoundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        toggleSoundBtn.textContent = "효과음 ON";
+        toggleSoundBtn.className = "bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer";
+        playDingDongSound();
+      } else {
+        toggleSoundBtn.textContent = "음소거 OFF";
+        toggleSoundBtn.className = "bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer";
+      }
+    });
+
+    // 새 반 시작 버튼
+    newClassResetBtn.addEventListener('click', () => {
+      resetNewClassSession(true);
+      teacherModal.classList.add('hidden');
+      teacherModal.classList.remove('flex');
+    });
+
+    // 초기 실행
+    createSnowflakes();
+    resetNewClassSession(false);
+  </script>
+</body>
+</html>

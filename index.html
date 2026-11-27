@@ -129,7 +129,7 @@
 
   <!-- 교사용 숨김 설정 모달 -->
   <div id="teacherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-    <div class="bg-slate-900 border-2 border-slate-700 text-slate-100 rounded-3xl w-full max-w-md p-6 shadow-2xl">
+    <div class="bg-slate-900 border-2 border-slate-700 text-slate-100 rounded-3xl w-full max-w-md p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
         <div class="flex items-center gap-2">
           <span class="text-xl">⚙️</span>
@@ -138,7 +138,7 @@
         <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
       </div>
 
-      <div class="space-y-4 text-sm">
+      <div class="space-y-3 text-sm">
         <!-- 현재 반 진행 현황 요약 -->
         <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 space-y-1.5">
           <div class="text-xs font-bold text-sky-400 uppercase tracking-wider">현재 반 진행 현황</div>
@@ -164,7 +164,7 @@
         <div class="flex items-center justify-between bg-slate-800/60 px-3.5 py-2.5 rounded-xl border border-slate-700/80">
           <div>
             <div class="font-bold text-white">반 학생 수 설정</div>
-            <div class="text-xs text-slate-400">인원 내 캔디 2~3명 + 반 전체 선물 1명 보장</div>
+            <div class="text-xs text-slate-400">한 반 기준 회차 수 (15~19명)</div>
           </div>
           <select id="classSizeSelect" class="bg-slate-950 border border-slate-600 text-white rounded-lg px-3 py-1.5 font-bold cursor-pointer">
             <option value="15">15명</option>
@@ -175,16 +175,37 @@
           </select>
         </div>
 
-        <!-- 개인 캔디 목표 인원 (2~3명) -->
+        <!-- 개인 캔디 보상 ON/OFF + 목표 인원 설정 -->
+        <div class="bg-slate-800/60 px-3.5 py-2.5 rounded-xl border border-slate-700/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-bold text-amber-300">🍬 개인 캔디 보상 사용</div>
+              <div class="text-xs text-slate-400">I want to eat some candy.</div>
+            </div>
+            <button id="toggleCandyBtn" type="button"
+              class="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-1.5 rounded-lg font-extrabold transition cursor-pointer">
+              사용 ON
+            </button>
+          </div>
+          <div id="candyTargetRow" class="flex items-center justify-between pt-2 border-t border-slate-700/70">
+            <span class="text-xs font-semibold text-slate-300">반당 개인 캔디 당첨 인원</span>
+            <select id="candyTargetSelect" class="bg-slate-950 border border-slate-600 text-amber-300 rounded-lg px-3 py-1 text-xs font-bold cursor-pointer disabled:opacity-40">
+              <option value="2">2명</option>
+              <option value="3" selected>3명</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 반 전체 선물 보상 ON/OFF 토글 -->
         <div class="flex items-center justify-between bg-slate-800/60 px-3.5 py-2.5 rounded-xl border border-slate-700/80">
           <div>
-            <div class="font-bold text-white">🍬 반당 개인 캔디 인원</div>
-            <div class="text-xs text-slate-400">한 반에서 캔디 당첨될 학생 수</div>
+            <div class="font-bold text-pink-300">🎁 반 전체 선물 보상 사용</div>
+            <div class="text-xs text-slate-400">I want to give gifts to my friends. (1회)</div>
           </div>
-          <select id="candyTargetSelect" class="bg-slate-950 border border-slate-600 text-amber-300 rounded-lg px-3 py-1.5 font-bold cursor-pointer">
-            <option value="2">2명</option>
-            <option value="3" selected>3명</option>
-          </select>
+          <button id="toggleGiftBtn" type="button"
+            class="bg-pink-600 hover:bg-pink-500 text-white px-3.5 py-1.5 rounded-lg font-extrabold transition cursor-pointer">
+            사용 ON
+          </button>
         </div>
 
         <!-- 우리말 뜻 표시 토글 -->
@@ -206,7 +227,7 @@
         </div>
 
         <!-- 새 반 시작 초기화 버튼 -->
-        <div class="pt-2">
+        <div class="pt-1">
           <button id="newClassResetBtn" type="button"
             class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3 rounded-2xl shadow-lg transition cursor-pointer">
             🔄 새 반 시작 (보상 슬롯 &amp; 문장 초기화)
@@ -391,27 +412,27 @@
       },
       {
         id: 9,
-        en: "I want to bake a cake.",
-        ko: "케이크를 굽고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="38" y="58" width="84" height="38" rx="8" fill="#fde68a" stroke="#d97706" stroke-width="3"/><rect x="38" y="54" width="84" height="12" rx="6" fill="#fff" stroke="#f43f5e" stroke-width="2.5"/><circle cx="62" cy="48" r="7" fill="#ef4444"/><circle cx="80" cy="46" r="7" fill="#ef4444"/><circle cx="98" cy="48" r="7" fill="#ef4444"/></svg>`
+        en: "I want to go to a winter festival.",
+        ko: "겨울 축제에 가고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="80,20 132,56 28,56" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><rect x="36" y="56" width="88" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><path d="M68 100 V74 A12 12 0 0 1 92 74 V100 Z" fill="#3b82f6"/></svg>`
       },
       {
         id: 10,
-        en: "I want to clean my room.",
-        ko: "내 방을 청소하고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><line x1="96" y1="16" x2="72" y2="74" stroke="#b45309" stroke-width="6" stroke-linecap="round"/><polygon points="56,72 88,72 96,106 48,106" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><path d="M114 32 L117 40 L125 43 L117 46 L114 54 L111 46 L103 43 L111 40 Z" fill="#facc15"/></svg>`
+        en: "I want to see snow sculptures.",
+        ko: "눈 조각상을 보고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="42" y="48" width="76" height="50" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/><polygon points="42,48 60,26 78,48" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><polygon points="82,48 100,26 118,48" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><rect x="70" y="70" width="20" height="28" rx="10" fill="#94a3b8"/></svg>`
       },
       {
         id: 11,
-        en: "I want to fly a drone.",
-        ko: "드론을 날리고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><line x1="36" y1="42" x2="124" y2="42" stroke="#334155" stroke-width="6" stroke-linecap="round"/><rect x="62" y="34" width="36" height="18" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/><circle cx="80" cy="43" r="5" fill="#facc15"/><ellipse cx="36" cy="34" rx="18" ry="4" fill="#94a3b8"/><ellipse cx="124" cy="34" rx="18" ry="4" fill="#94a3b8"/><path d="M58 52 L50 68 M102 52 L110 68" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/></svg>`
+        en: "I want to see ice sculptures.",
+        ko: "얼음 조각상을 보고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="80,16 118,46 102,102 58,102 42,46" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5"/><polyline points="42,46 80,60 118,46" fill="none" stroke="#fff" stroke-width="3"/><line x1="80" y1="16" x2="80" y2="102" stroke="#fff" stroke-width="2.5"/></svg>`
       },
       {
         id: 12,
-        en: "I want to invite my friend.",
-        ko: "내 친구를 초대하고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="34" y="30" width="92" height="62" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3.5"/><polyline points="36,32 80,66 124,32" fill="none" stroke="#f59e0b" stroke-width="3.5"/><path d="M80 56 C76 50 68 52 68 58 C68 65 80 72 80 72 C80 72 92 65 92 58 C92 52 84 50 80 56 Z" fill="#ef4444"/></svg>`
+        en: "I want to ride a dog sled.",
+        ko: "개 썰매를 타고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><path d="M36 78 H114 Q128 78 128 64" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"/><rect x="44" y="48" width="62" height="22" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><line x1="56" y1="70" x2="56" y2="78" stroke="#78350f" stroke-width="4"/><line x1="94" y1="70" x2="94" y2="78" stroke="#78350f" stroke-width="4"/></svg>`
       },
       {
         id: 13,
@@ -427,27 +448,27 @@
       },
       {
         id: 15,
-        en: "I want to go to a winter festival.",
-        ko: "겨울 축제에 가고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="80,20 132,56 28,56" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><rect x="36" y="56" width="88" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><path d="M68 100 V74 A12 12 0 0 1 92 74 V100 Z" fill="#3b82f6"/></svg>`
+        en: "I want to fly a drone.",
+        ko: "드론을 날리고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><line x1="36" y1="42" x2="124" y2="42" stroke="#334155" stroke-width="6" stroke-linecap="round"/><rect x="62" y="34" width="36" height="18" rx="8" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/><circle cx="80" cy="43" r="5" fill="#facc15"/><ellipse cx="36" cy="34" rx="18" ry="4" fill="#94a3b8"/><ellipse cx="124" cy="34" rx="18" ry="4" fill="#94a3b8"/><path d="M58 52 L50 68 M102 52 L110 68" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/></svg>`
       },
       {
         id: 16,
-        en: "I want to see snow sculptures.",
-        ko: "눈 조각상을 보고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="42" y="48" width="76" height="50" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/><polygon points="42,48 60,26 78,48" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><polygon points="82,48 100,26 118,48" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><rect x="70" y="70" width="20" height="28" rx="10" fill="#94a3b8"/></svg>`
+        en: "I want to invite my friend.",
+        ko: "내 친구를 초대하고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="34" y="30" width="92" height="62" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="3.5"/><polyline points="36,32 80,66 124,32" fill="none" stroke="#f59e0b" stroke-width="3.5"/><path d="M80 56 C76 50 68 52 68 58 C68 65 80 72 80 72 C80 72 92 65 92 58 C92 52 84 50 80 56 Z" fill="#ef4444"/></svg>`
       },
       {
         id: 17,
-        en: "I want to see ice sculptures.",
-        ko: "얼음 조각상을 보고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><polygon points="80,16 118,46 102,102 58,102 42,46" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5"/><polyline points="42,46 80,60 118,46" fill="none" stroke="#fff" stroke-width="3"/><line x1="80" y1="16" x2="80" y2="102" stroke="#fff" stroke-width="2.5"/></svg>`
+        en: "I want to learn danso.",
+        ko: "단소를 배우고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="30" y="54" width="100" height="14" rx="7" transform="rotate(-18 80 61)" fill="#d97706" stroke="#78350f" stroke-width="3"/><circle cx="62" cy="67" r="2.8" fill="#451a03"/><circle cx="76" cy="62" r="2.8" fill="#451a03"/><circle cx="90" cy="58" r="2.8" fill="#451a03"/><circle cx="104" cy="53" r="2.8" fill="#451a03"/><path d="M118 26 Q126 18 130 28 T138 24" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`
       },
       {
         id: 18,
-        en: "I want to ride a dog sled.",
-        ko: "개 썰매를 타고 싶어요.",
-        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><path d="M36 78 H114 Q128 78 128 64" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"/><rect x="44" y="48" width="62" height="22" rx="6" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><line x1="56" y1="70" x2="56" y2="78" stroke="#78350f" stroke-width="4"/><line x1="94" y1="70" x2="94" y2="78" stroke="#78350f" stroke-width="4"/></svg>`
+        en: "I want to travel to Sokcho.",
+        ko: "속초로 여행 가고 싶어요.",
+        svg: `<svg viewBox="0 0 160 120" class="w-36 h-28 sm:w-44 sm:h-32"><rect x="48" y="36" width="64" height="64" rx="10" fill="#0ea5e9" stroke="#0369a1" stroke-width="3.5"/><path d="M66 36 V24 H94 V36" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/><line x1="66" y1="36" x2="66" y2="100" stroke="#bae6fd" stroke-width="3"/><line x1="94" y1="36" x2="94" y2="100" stroke="#bae6fd" stroke-width="3"/><circle cx="60" cy="103" r="5" fill="#1e293b"/><circle cx="100" cy="103" r="5" fill="#1e293b"/></svg>`
       }
     ];
 
@@ -479,6 +500,8 @@
     let isSpinning = false;
     let soundEnabled = true;
     let showKorean = true;
+    let candyEnabled = true;     // 개인 캔디 보상 ON/OFF
+    let giftEnabled = true;      // 반 전체 선물 보상 ON/OFF
     let currentItem = null;
     let audioCtx = null;
 
@@ -488,8 +511,8 @@
     let classSpinCount = 0;      // 현재 반에서 지금까지 돌린 횟수 (0부터 시작)
     let candyWonCount = 0;       // 현재 반에서 나온 캔디 횟수
     let giftWon = false;         // 현재 반에서 반 전체 선물 당첨 여부
-    let scheduledGiftTurn = 10;  // 1-based 회차 번호 (1~classSize 중 1개)
-    let scheduledCandyTurns = new Set(); // 1-based 회차 번호들 (candyTarget개)
+    let scheduledGiftTurn = null; // 1-based 회차 번호 (giftEnabled일 때만 배정)
+    let scheduledCandyTurns = new Set(); // 1-based 회차 번호들 (candyEnabled일 때만 배정)
 
     // 18개 기본 문장 순환 상태
     let usedBaseIds = new Set();
@@ -514,23 +537,24 @@
     const closeModalBtn = document.getElementById('closeModalBtn');
     const classSizeSelect = document.getElementById('classSizeSelect');
     const candyTargetSelect = document.getElementById('candyTargetSelect');
+    const toggleCandyBtn = document.getElementById('toggleCandyBtn');
+    const toggleGiftBtn = document.getElementById('toggleGiftBtn');
     const toggleKoreanBtn = document.getElementById('toggleKoreanBtn');
     const toggleSoundBtn = document.getElementById('toggleSoundBtn');
     const newClassResetBtn = document.getElementById('newClassResetBtn');
 
     /**
      * 3. 반 세션 보상 스케줄 생성기
-     * 반 인원(15~19명) 회차 안에:
-     * - 반 전체 선물(1회)과 개인 캔디(2~3회)를 겹치지 않는 서로 다른 회차에 균형 있게 배치합니다.
-     * - 만약 교사가 한 반 인원수를 초과해 계속 돌릴 경우, 다음 미니 라운드에서도 동일하게 1회 선물 + 2~3회 캔디가 유지되도록 설계합니다.
+     * - candyEnabled / giftEnabled 상태에 따라 각각의 당첨 회차를 독립적으로 배정합니다.
+     * - 이미 진행된 회차 이후의 남은 회차에 대해서도 즉시 재계산할 수 있도록 지원합니다.
      */
-    function buildClassRewardSchedule() {
+    function buildClassRewardSchedule(fromTurn = 2) {
       const total = classSize;
-      const cCount = Math.min(candyTarget, Math.max(1, total - 2));
+      const startTurn = Math.max(2, fromTurn);
 
-      // 후보 회차 목록 (1번째 스핀은 워밍업 느낌을 위해 가급적 제외하고 2 ~ total 회차에서 선택)
+      // 후보 회차 목록 (startTurn ~ total)
       const candidates = [];
-      for (let t = 2; t <= total; t++) {
+      for (let t = startTurn; t <= total; t++) {
         candidates.push(t);
       }
 
@@ -540,14 +564,22 @@
         [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
       }
 
-      // 반 전체 선물 회차 1개 확정 (중반~후반부에 자연스럽게 나오도록 가중 선택)
-      const midToLate = candidates.filter(t => t >= Math.ceil(total * 0.35));
-      const giftPool = midToLate.length > 0 ? midToLate : candidates;
-      scheduledGiftTurn = giftPool[Math.floor(Math.random() * giftPool.length)];
+      // 1) 반 전체 선물 회차 배정
+      scheduledGiftTurn = null;
+      if (giftEnabled && !giftWon && candidates.length > 0) {
+        const midToLate = candidates.filter(t => t >= Math.ceil(total * 0.35));
+        const giftPool = midToLate.length > 0 ? midToLate : candidates;
+        scheduledGiftTurn = giftPool[Math.floor(Math.random() * giftPool.length)];
+      }
 
-      // 남은 후보에서 개인 캔디 회차 cCount개 확정
-      const remainingForCandy = candidates.filter(t => t !== scheduledGiftTurn);
-      scheduledCandyTurns = new Set(remainingForCandy.slice(0, cCount));
+      // 2) 개인 캔디 회차 배정 (선물 회차와 겹치지 않도록 제외)
+      scheduledCandyTurns = new Set();
+      if (candyEnabled) {
+        const remainingNeeded = Math.max(0, candyTarget - candyWonCount);
+        const remainingCandidates = candidates.filter(t => t !== scheduledGiftTurn);
+        const assignCount = Math.min(remainingNeeded, remainingCandidates.length);
+        scheduledCandyTurns = new Set(remainingCandidates.slice(0, assignCount));
+      }
     }
 
     function resetNewClassSession(showNotification = true) {
@@ -558,17 +590,34 @@
       giftWon = false;
       usedBaseIds.clear();
       cycleNumber = 1;
-      buildClassRewardSchedule();
+      buildClassRewardSchedule(2);
       updateTeacherStatsUI();
       if (showNotification) {
-        showToast(`✅ 새 반(${classSize}명) 설정 완료! 선물 1회 · 캔디 ${candyTarget}회 배정됨`);
+        const giftMsg = giftEnabled ? "선물 1회" : "선물 OFF";
+        const candyMsg = candyEnabled ? `캔디 ${candyTarget}회` : "캔디 OFF";
+        showToast(`✅ 새 반(${classSize}명) 설정 완료! (${giftMsg} · ${candyMsg})`);
       }
     }
 
     function updateTeacherStatsUI() {
       document.getElementById('statSpins').textContent = `${classSpinCount} / ${classSize}명`;
-      document.getElementById('statCandy').textContent = `${candyWonCount} / ${candyTarget}명 (목표)`;
-      document.getElementById('statGift').textContent = giftWon ? "🎉 당첨 완료! (1/1)" : "대기 중 (1회 보장)";
+
+      if (!candyEnabled) {
+        document.getElementById('statCandy').textContent = "꺼짐 (OFF)";
+        document.getElementById('statCandy').className = "font-extrabold text-slate-400";
+      } else {
+        document.getElementById('statCandy').textContent = `${candyWonCount} / ${candyTarget}명 (목표)`;
+        document.getElementById('statCandy').className = "font-extrabold text-amber-400";
+      }
+
+      if (!giftEnabled) {
+        document.getElementById('statGift').textContent = "꺼짐 (OFF)";
+        document.getElementById('statGift').className = "font-extrabold text-slate-400";
+      } else {
+        document.getElementById('statGift').textContent = giftWon ? "🎉 당첨 완료! (1/1)" : "대기 중 (1회 보장)";
+        document.getElementById('statGift').className = "font-extrabold text-pink-400";
+      }
+
       const remainingBase = BASE_ITEMS.length - usedBaseIds.size;
       document.getElementById('statCycle').textContent = `${cycleNumber}바퀴째 (남은 문장 ${remainingBase}개)`;
     }
@@ -916,22 +965,24 @@
      */
     function pickNextItem() {
       classSpinCount++;
-      // 현재 반 인원(classSize) 단위로 1-based 회차 계산 (혹시 인원수를 넘겨 추가로 돌려도 동일 비율 유지)
+      // 현재 반 인원(classSize) 단위로 1-based 회차 계산
       const turnInBlock = ((classSpinCount - 1) % classSize) + 1;
       if (classSpinCount > 1 && turnInBlock === 1) {
         // 인원수를 넘어가면 새 블록 스케줄 재구성
-        buildClassRewardSchedule();
+        candyWonCount = 0;
+        giftWon = false;
+        buildClassRewardSchedule(2);
       }
 
-      // 1) 반 전체 선물 당첨 체크 (각 반 정확히 1회 보장)
-      if (turnInBlock === scheduledGiftTurn) {
+      // 1) 반 전체 선물 당첨 체크 (giftEnabled가 켜져 있을 때만 작동)
+      if (giftEnabled && turnInBlock === scheduledGiftTurn) {
         giftWon = true;
         updateTeacherStatsUI();
         return SUPER_GIFT_ITEM;
       }
 
-      // 2) 개인 캔디 당첨 체크 (각 반 목표 인원 2~3회 보장, 선물과 절대 겹치지 않음)
-      if (scheduledCandyTurns.has(turnInBlock)) {
+      // 2) 개인 캔디 당첨 체크 (candyEnabled가 켜져 있을 때만 작동)
+      if (candyEnabled && scheduledCandyTurns.has(turnInBlock)) {
         candyWonCount++;
         updateTeacherStatsUI();
         return SPECIAL_CANDY_ITEM;
@@ -961,7 +1012,11 @@
 
       playPpyororongSound();
 
-      const previewPool = [...BASE_ITEMS, SPECIAL_CANDY_ITEM, SUPER_GIFT_ITEM];
+      // 회전 중 미리보기 풀도 활성화된 보상만 포함
+      const previewPool = [...BASE_ITEMS];
+      if (candyEnabled) previewPool.push(SPECIAL_CANDY_ITEM);
+      if (giftEnabled) previewPool.push(SUPER_GIFT_ITEM);
+
       const finalItem = pickNextItem();
       currentItem = finalItem;
 
@@ -1043,7 +1098,47 @@
 
     // 반 학생 수 / 캔디 목표 변경 시 현재 반 스케줄 재조정
     classSizeSelect.addEventListener('change', () => resetNewClassSession(true));
-    candyTargetSelect.addEventListener('change', () => resetNewClassSession(true));
+    candyTargetSelect.addEventListener('change', () => {
+      candyTarget = parseInt(candyTargetSelect.value, 10) || 3;
+      const nextTurn = ((classSpinCount) % classSize) + 1;
+      buildClassRewardSchedule(nextTurn);
+      updateTeacherStatsUI();
+      showToast(`🍬 개인 캔디 목표 인원이 ${candyTarget}명으로 변경되었습니다.`);
+    });
+
+    // 개인 캔디 보상 ON/OFF 토글
+    toggleCandyBtn.addEventListener('click', () => {
+      candyEnabled = !candyEnabled;
+      if (candyEnabled) {
+        toggleCandyBtn.textContent = "사용 ON";
+        toggleCandyBtn.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 px-3.5 py-1.5 rounded-lg font-extrabold transition cursor-pointer";
+        candyTargetSelect.disabled = false;
+      } else {
+        toggleCandyBtn.textContent = "끄기 OFF";
+        toggleCandyBtn.className = "bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer";
+        candyTargetSelect.disabled = true;
+      }
+      const nextTurn = ((classSpinCount) % classSize) + 1;
+      buildClassRewardSchedule(nextTurn);
+      updateTeacherStatsUI();
+      showToast(candyEnabled ? "🍬 개인 캔디 보상이 켜졌습니다." : "🍬 개인 캔디 보상이 꺼졌습니다.");
+    });
+
+    // 반 전체 선물 보상 ON/OFF 토글
+    toggleGiftBtn.addEventListener('click', () => {
+      giftEnabled = !giftEnabled;
+      if (giftEnabled) {
+        toggleGiftBtn.textContent = "사용 ON";
+        toggleGiftBtn.className = "bg-pink-600 hover:bg-pink-500 text-white px-3.5 py-1.5 rounded-lg font-extrabold transition cursor-pointer";
+      } else {
+        toggleGiftBtn.textContent = "끄기 OFF";
+        toggleGiftBtn.className = "bg-slate-700 hover:bg-slate-600 text-slate-200 px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer";
+      }
+      const nextTurn = ((classSpinCount) % classSize) + 1;
+      buildClassRewardSchedule(nextTurn);
+      updateTeacherStatsUI();
+      showToast(giftEnabled ? "🎁 반 전체 선물 보상이 켜졌습니다." : "🎁 반 전체 선물 보상이 꺼졌습니다.");
+    });
 
     // 우리말 뜻 토글
     toggleKoreanBtn.addEventListener('click', () => {
